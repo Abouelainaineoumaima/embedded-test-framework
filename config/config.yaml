@@ -1,0 +1,19 @@
+device:
+  # If you have real hardware, specify the actual serial port.
+  # Windows example: "COM3", "COM4", ...
+  # Linux example: "/dev/ttyUSB0"
+  port: "/dev/ttyUSB0"
+  baudrate: 115200
+  timeout: 2  # seconds
+
+  # use_mock = true  -> use the simulated device (no hardware required)
+  # use_mock = false -> use the real hardware
+  use_mock: true
+
+test:
+  # Number of iterations for the stability test
+  stability_iterations: 100
+
+  # Acceptable temperature range for validation
+  temperature_min: -10.0
+  temperature_max: 85.0
