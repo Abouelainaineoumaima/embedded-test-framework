@@ -27,11 +27,12 @@ class TestGPIO:
         assert device.read_gpio(pin=2) == 1, "Pin 2 should be HIGH"
         assert device.read_gpio(pin=4) == 0, "Pin 4 should be LOW"
 
-    def test_gpio_toggle_stability(self, device):
-        """TC-GPIO-004: 100 consecutive toggles must all succeed"""
+    def test_gpio_toggle_stability(self, device, config):
+        """TC-GPIO-004: N consecutive toggles must all succeed (N from config)"""
+        iterations = config["stability_iterations"]
         errors = 0
 
-        for i in range(100):
+        for i in range(iterations):
             expected = i % 2  # Alternates 0, 1, 0, 1...
             device.set_gpio(pin=2, state=expected)
             actual = device.read_gpio(pin=2)
@@ -39,7 +40,7 @@ class TestGPIO:
             if actual != expected:
                 errors += 1
 
-        assert errors == 0, f"{errors}/100 toggles failed"
+        assert errors == 0, f"{errors}/{iterations} toggles failed"
 
     def test_gpio_invalid_state_raises_error(self, device):
         """TC-GPIO-005: An invalid state value must raise a ValueError"""

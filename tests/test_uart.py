@@ -12,8 +12,6 @@ class TestUART:
 
     def test_uart_empty_buffer(self, device):
         """TC-UART-002: Empty buffer must return an empty string"""
-        # First clear the buffer
-        device.uart_receive()
         result = device.uart_receive()
         assert result == "", f"Expected empty string, received: '{result}'"
 

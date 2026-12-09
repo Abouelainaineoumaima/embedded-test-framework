@@ -1,5 +1,19 @@
+from pathlib import Path
+
 import yaml
+
+from framework.logger import get_logger
 from framework.mock_device import MockDevice
+
+log = get_logger("device_interface")
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_CONFIG = PROJECT_ROOT / "config" / "config.yaml"
+
+
+def load_config(config_path=DEFAULT_CONFIG) -> dict:
+    with open(config_path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
 
 
 class DeviceInterface:
@@ -9,19 +23,18 @@ class DeviceInterface:
     based on the configuration file.
     """
 
-    def __init__(self, config_path="config/config.yaml"):
-        with open(config_path, "r") as f:
-            config = yaml.safe_load(f)
-
-        self.config = config["device"]
+    def __init__(self, config_path=DEFAULT_CONFIG):
+        self.config = load_config(config_path)["device"]
 
         if self.config["use_mock"]:
-            print("Mode: MOCK (hardware simulation)")
+            log.info("Mode: MOCK (hardware simulation)")
             self.device = MockDevice()
         else:
-            print(f"Mode: REAL HARDWARE on port {self.config['port']}")
-            # The real hardware implementation will be added later.
-            self.device = MockDevice()
+            # Real hardware support (pyserial) is on the roadmap.
+            raise NotImplementedError(
+                "Real hardware mode is not implemented yet. "
+                "Set 'use_mock: true' in config/config.yaml."
+            )
 
     def connect(self):
         self.device.connect()
@@ -40,6 +53,9 @@ class DeviceInterface:
 
     def uart_receive(self):
         return self.device.uart_receive()
+
+    def uart_flush(self):
+        return self.device.uart_flush()
 
     def read_adc(self, channel):
         return self.device.read_adc(channel)
